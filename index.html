@@ -284,9 +284,10 @@ if (isPWA) {
 <nav id="breadcrumbNav" aria-label="Breadcrumb"
      style="max-width:1000px;margin:20px auto 0;padding:0 15px;font-size:15px;">
     <ol style="list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;">
-        <li><a id="breadcrumbHome" style="color:#8d151a;text-decoration:none;"></a></li>
-        <li>/</li>
-        <li id="breadcrumbCurrent" style="color:#555;"></li>
+        <li>
+    <a id="breadcrumbHome"
+       style="color:#8d151a;text-decoration:none;">🏠 Home</a>
+        </li>
     </ol>
 </nav>
 
@@ -634,14 +635,12 @@ setText(
     emails ? "Email: " + emails : ""
 );
 
-        // Breadcrumb
-        setLink(
-            "breadcrumbHome",
-            seo.siteName,
-            seo.websiteUrl
-        );
+        const breadcrumbHome =
+    document.getElementById("breadcrumbHome");
 
-        setText("breadcrumbCurrent", seo.pageTitle || seo.siteName);
+if (breadcrumbHome) {
+    breadcrumbHome.href = safeUrl(seo.websiteUrl) || "/";
+}
 
         
 // Features
