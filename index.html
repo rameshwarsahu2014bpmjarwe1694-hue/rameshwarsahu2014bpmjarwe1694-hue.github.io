@@ -214,29 +214,42 @@
 }
     </script>
     <script>
-    // ---------- PWA → Native Migration ----------
-    const isPWA =
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true;
+    <script>
+// ---------- PWA → Native Migration ----------
+const isPWA =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
 
-    if (isPWA) {
-        document.addEventListener("DOMContentLoaded", () => {
-            document.getElementById("migrationScreen").style.display = "flex";
+if (isPWA) {
+    document.addEventListener("DOMContentLoaded", function () {
 
-            document.getElementById("primaryButton").onclick = function () {
+        const migrationScreen = document.getElementById("migrationScreen");
+        const primaryButton = document.getElementById("primaryButton");
+        const secondaryButton = document.getElementById("secondaryButton");
+
+        if (migrationScreen) {
+            migrationScreen.style.display = "flex";
+        }
+
+        if (primaryButton) {
+            primaryButton.addEventListener("click", function () {
                 window.location.href = "https://rsh.gdsnotes.in/app-release.apk";
-            };
+            });
+        }
 
-            document.getElementById("secondaryButton").onclick = function () {
+        if (secondaryButton) {
+            secondaryButton.addEventListener("click", function () {
                 alert(
                     "1. APK Download करें\n\n" +
                     "2. Install करें\n\n" +
                     "3. पुराने PWA की जगह Native Android App का उपयोग करें।"
                 );
-            };
-        });
-    }
-    </script>
+            });
+        }
+
+    }, { once: true });
+}
+</script>
 </head>
 
 <body>
@@ -347,35 +360,33 @@ GDS Departmental Exam भारतीय डाक विभाग के ग्
 
 <script>
 function installApp() {
-    window.location.href = "https://rsh.gdsnotes.in/app-release.apk";
+    window.location.assign("https://rsh.gdsnotes.in/app-release.apk");
 }
-
 let checkAttempts = 0;
 const maxAttempts = 30; // 3 सेकंड तक लगातार चेक करेगा
 
 function detectEnvironment() {
     const loginGroup = document.getElementById("loginRegisterGroup");
-    const installBtn = document.getElementById("installBtn");
+    const installButton = document.getElementById("installBtn");
 
-    if (!loginGroup || !installBtn) return;
+    if (!loginGroup || !installButton) return;
 
-    // 1. Check for AndroidBridge (Java Interface Injection)
-    const isAndroidBridge = typeof window.AndroidBridge !== "undefined";
+    const isAndroidBridge = typeof window.AndroidBridge === "object" && window.AndroidBridge !== null;
 
     // 2. Check User Agent for WebView signatures
-    const ua = navigator.userAgent || "";
+    const ua = String(navigator.userAgent || "");
     const isWebViewUA = ua.includes("wv") || ua.includes("AndroidApp") || ua.includes("Version/") && ua.includes("Chrome/");
 
     // 3. App Detection
     if (isAndroidBridge) {
         // ऐप में है -> Show Login/Register, Hide Download
         loginGroup.style.display = "flex";
-        installBtn.style.display = "none";
+        installButton.style.display = "none";
         return true; 
     } else if (isWebViewUA && checkAttempts > 5) {
         // अगर UserAgent से WebView लग रहा है तो 500ms बाद लॉगिन शो करो
         loginGroup.style.display = "flex";
-        installBtn.style.display = "none";
+        installButton.style.display = "none";
         return true;
     }
 
@@ -384,7 +395,7 @@ function detectEnvironment() {
     // अगर 3 सेकंड बाद भी App/Bridge नहीं मिलता, तो ब्राउज़र घोषित कर डाउनलोड दिखाओ
     if (checkAttempts >= maxAttempts) {
         loginGroup.style.display = "none";
-        installBtn.style.display = "inline-block";
+        installButton.style.display = "inline-block";
         return true;
     }
 
@@ -392,7 +403,7 @@ function detectEnvironment() {
 }
 
 // बार-बार चेक करने का लूप (जब तक ब्रिज लोड न हो जाए)
-const timer = setInterval(() => {
+const timer = window.setInterval(() => {
     if (detectEnvironment()) {
         clearInterval(timer);
     }
@@ -401,13 +412,14 @@ const timer = setInterval(() => {
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
         try {
-            const reg = await navigator.serviceWorker.register("./sw.js");
-            console.log("Service Worker Registered");
-
-            // Check for updates every load
+            const reg = await navigator.serviceWorker.register("./sw.js", {
+    scope: "./",
+    updateViaCache: "none"
+});
+ // Check for updates every load
             reg.update();
         } catch (err) {
-            console.error("Service Worker registration failed:", err);
+            console.error("Service Worker registration failed.");
         }
     });
 }
@@ -415,17 +427,27 @@ if ("serviceWorker" in navigator) {
 </script>
 <script>
   // Right Click Disable
-  document.addEventListener('contextmenu', event => event.preventDefault());
+  document.addEventListener("contextmenu", function (event) {
+    event.preventDefault();
+  });
 
-  // Disable Key Shortcuts (F12, Ctrl+U, Ctrl+Shift+I, Ctrl+S)
-  document.onkeydown = function (e) {
-    if (e.keyCode == 123) return false; // F12
-    if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false;
-    if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false;
-    if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false;
-    if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; // Ctrl+U (View Source)
-    if (e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) return false; // Ctrl+S (Save)
-  };
+  // Keyboard Shortcut Handling
+  document.addEventListener("keydown", function (e) {
+    const key = e.key.toLowerCase();
+
+    if (e.key === "F12") {
+      e.preventDefault();
+    }
+
+    if (e.ctrlKey && e.shiftKey &&
+        ["i", "c", "j"].includes(key)) {
+      e.preventDefault();
+    }
+
+    if (e.ctrlKey && ["u", "s"].includes(key)) {
+      e.preventDefault();
+    }
+  }, true);
 </script>
     
 </body>
