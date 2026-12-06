@@ -214,8 +214,10 @@
   ]
 }
     </script>
-    <script>
+    
+<script>
 // ---------- PWA → Native Migration ----------
+
 const isPWA =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
@@ -223,33 +225,51 @@ const isPWA =
 if (isPWA) {
     document.addEventListener("DOMContentLoaded", function () {
 
-        const migrationScreen = document.getElementById("migrationScreen");
-        const primaryButton = document.getElementById("primaryButton");
-        const secondaryButton = document.getElementById("secondaryButton");
+        const migrationScreen =
+            document.getElementById("migrationScreen");
+
+        const primaryButton =
+            document.getElementById("primaryButton");
+
+        const secondaryButton =
+            document.getElementById("secondaryButton");
 
         if (migrationScreen) {
             migrationScreen.style.display = "flex";
         }
 
         if (primaryButton) {
-            primaryButton.addEventListener("click", function () {
-                window.location.href = "https://rsh.gdsnotes.in/app-release.apk";
-            });
+            primaryButton.onclick = function () {
+                const apkUrl =
+                    window.HOMEPAGE_CONFIG?.app?.apkUrl;
+
+                if (!apkUrl) {
+                    alert("APK लिंक उपलब्ध नहीं है।");
+                    return;
+                }
+
+                window.location.href = apkUrl;
+            };
         }
 
         if (secondaryButton) {
-            secondaryButton.addEventListener("click", function () {
-                alert(
-                    "1. APK Download करें\n\n" +
-                    "2. Install करें\n\n" +
-                    "3. पुराने PWA की जगह Native Android App का उपयोग करें।"
-                );
-            });
+            secondaryButton.onclick = function () {
+                const instructions =
+                    window.HOMEPAGE_CONFIG?.migration?.instructions;
+
+                if (!Array.isArray(instructions) || !instructions.length) {
+                    alert("निर्देश उपलब्ध नहीं हैं।");
+                    return;
+                }
+
+                alert(instructions.join("\n\n"));
+            };
         }
 
     }, { once: true });
 }
 </script>
+
 </head>
 
 <body>
