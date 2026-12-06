@@ -165,6 +165,7 @@
         }
     </style>
     
+
 <script>
 // ---------- PWA → Native Migration ----------
 
@@ -173,7 +174,18 @@ const isPWA =
     window.navigator.standalone === true;
 
 if (isPWA) {
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
+
+        // Firestore config लोड होने का इंतजार
+        const config = await (
+            window.HOMEPAGE_CONFIG_PROMISE ||
+            Promise.resolve(null)
+        );
+
+        if (!config) {
+            console.error("Migration config unavailable.");
+            return;
+        }
 
         const migrationScreen =
             document.getElementById("migrationScreen");
@@ -190,8 +202,7 @@ if (isPWA) {
 
         if (primaryButton) {
             primaryButton.onclick = function () {
-                const apkUrl =
-                    window.HOMEPAGE_CONFIG?.app?.apkUrl;
+                const apkUrl = config.app?.apkUrl;
 
                 if (!apkUrl) {
                     alert("APK लिंक उपलब्ध नहीं है।");
@@ -205,7 +216,7 @@ if (isPWA) {
         if (secondaryButton) {
             secondaryButton.onclick = function () {
                 const instructions =
-                    window.HOMEPAGE_CONFIG?.migration?.instructions;
+                    config.migration?.instructions;
 
                 if (!Array.isArray(instructions) || !instructions.length) {
                     alert("निर्देश उपलब्ध नहीं हैं।");
@@ -219,6 +230,7 @@ if (isPWA) {
     }, { once: true });
 }
 </script>
+
 
 </head>
 
@@ -354,12 +366,20 @@ if (isPWA) {
 
 <script>
 
+
 // ---------- Install Button ----------
 const installButton = document.getElementById("installBtn");
 
 if (installButton) {
-    installButton.onclick = function () {
-        const apkUrl = window.HOMEPAGE_CONFIG?.app?.apkUrl;
+    installButton.onclick = async function () {
+
+        // Firestore config लोड होने का इंतजार
+        const config = await (
+            window.HOMEPAGE_CONFIG_PROMISE ||
+            Promise.resolve(null)
+        );
+
+        const apkUrl = config?.app?.apkUrl;
 
         if (!apkUrl) {
             alert("APK लिंक उपलब्ध नहीं है।");
@@ -369,6 +389,7 @@ if (installButton) {
         window.location.assign(apkUrl);
     };
 }
+
 
 // ---------- Environment Detection ----------
 let checkAttempts = 0;
