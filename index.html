@@ -438,6 +438,313 @@ if ("serviceWorker" in navigator) {
     });
 }
 </script>
+
+<script>
+// ---------- FIRESTORE HOMEPAGE CONFIG LOADER ----------
+
+(function () {
+    "use strict";
+
+    const CONFIG_API =
+        "https://payment-backend-2-g6go.onrender.com/api/public/homepage-config";
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+
+        if (element && value !== undefined && value !== null) {
+            element.textContent = String(value);
+        }
+    }
+
+    function safeUrl(value) {
+        if (!value || typeof value !== "string") return "";
+
+        try {
+            const url = new URL(value, window.location.origin);
+
+            if (url.protocol !== "https:" && url.protocol !== "http:") {
+                return "";
+            }
+
+            return url.href;
+        } catch {
+            return "";
+        }
+    }
+
+    function setImage(id, value) {
+        const element = document.getElementById(id);
+        const url = safeUrl(value);
+
+        if (element && url) {
+            element.src = url;
+        }
+    }
+
+    function setLink(id, label, value) {
+        const element = document.getElementById(id);
+        const url = safeUrl(value);
+
+        if (!element) return;
+
+        if (label) {
+            element.textContent = label;
+        }
+
+        if (url) {
+            element.href = url;
+            element.hidden = false;
+        } else {
+            element.removeAttribute("href");
+            element.hidden = true;
+        }
+    }
+
+    function setMeta(selector, value, attribute) {
+        const element = document.querySelector(selector);
+
+        if (element && value) {
+            element.setAttribute(attribute, value);
+        }
+    }
+
+    function loadFeatures(features) {
+        const container =
+            document.getElementById("featuresContainer");
+
+        if (!container || !Array.isArray(features)) return;
+
+        container.replaceChildren();
+
+        features.forEach(function (item) {
+            if (!item || typeof item !== "object") return;
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = item.title || "";
+
+            const description = document.createElement("p");
+            description.textContent = item.description || "";
+
+            card.append(heading, description);
+            container.appendChild(card);
+        });
+    }
+
+    function loadSections(sections) {
+        if (!Array.isArray(sections)) return;
+
+        // Firestore sections[0], [1], [2]
+        // HTML contentSection1, contentSection2, contentSection3
+
+        for (let i = 0; i < 3; i++) {
+            const section = sections[i];
+
+            if (!section) continue;
+
+            setText("contentHeading" + (i + 1), section.heading);
+            setText("contentDescription" + (i + 1), section.description);
+        }
+    }
+
+    function loadHomepage(config) {
+        const seo = config.seo || {};
+        const app = config.app || {};
+        const contact = config.contact || {};
+        const migration = config.migration || {};
+        const footer = config.footer || {};
+
+        // SEO
+        document.title = seo.pageTitle || seo.siteName || "";
+
+        setMeta('meta[name="description"]', seo.description, "content");
+        setMeta('meta[property="og:title"]', seo.pageTitle || seo.siteName, "content");
+        setMeta('meta[property="og:description"]', seo.description, "content");
+        setMeta('meta[property="og:site_name"]', seo.siteName, "content");
+        setMeta('meta[property="og:url"]', seo.websiteUrl, "content");
+        setMeta('meta[property="og:image"]', app.iconUrl, "content");
+
+        setMeta('meta[name="twitter:title"]', seo.pageTitle || seo.siteName, "content");
+        setMeta('meta[name="twitter:description"]', seo.description, "content");
+        setMeta('meta[name="twitter:image"]', app.iconUrl, "content");
+
+        const canonical = document.querySelector('link[rel="canonical"]');
+        const websiteUrl = safeUrl(seo.websiteUrl);
+
+        if (canonical && websiteUrl) {
+            canonical.href = websiteUrl;
+        }
+
+        const favicon = document.querySelector('link[rel="icon"]');
+        if (favicon && safeUrl(app.iconUrl)) {
+            favicon.href = safeUrl(app.iconUrl);
+        }
+
+        // App Logo and Heading
+        setImage("siteLogo", app.logoUrl || app.iconUrl);
+        setText("siteHeading", seo.siteName);
+
+        // App Buttons
+        setText("installBtn", app.installButtonText);
+        setText("loginLink", app.loginButtonText);
+        setText("registerLink", app.registerButtonText);
+
+        // Contact
+        setText("contactPhone", contact.phone);
+        setText("contactWhatsApp", contact.whatsapp);
+
+        const emails = Array.isArray(contact.emails)
+            ? contact.emails.join(" | ")
+            : "";
+
+        setText("contactEmail", emails);
+
+        // Breadcrumb
+        setLink(
+            "breadcrumbHome",
+            seo.siteName,
+            seo.websiteUrl
+        );
+
+        setText("breadcrumbCurrent", seo.pageTitle || seo.siteName);
+
+        // Features
+        setText("featuresHeading", config.featuresHeading);
+        loadFeatures(config.features);
+
+        // Three Content Sections
+        loadSections(config.sections);
+
+        // Disclaimer
+        setText("disclaimerHeading", config.disclaimerHeading);
+        setText(
+            "disclaimerText",
+            typeof config.disclaimer === "string"
+                ? config.disclaimer
+                : ""
+        );
+
+        // Migration Screen
+        setImage(
+            "migrationIcon",
+            app.migrationIconUrl || app.iconUrl
+        );
+
+        setText("migrationTitle", migration.title);
+
+        setText(
+            "migrationMessage",
+            Array.isArray(migration.message)
+                ? migration.message.join("\n")
+                : migration.message
+        );
+
+        setText("primaryButton", migration.downloadButton);
+        setText("secondaryButton", migration.guideButton);
+
+        // Footer
+        setText("footerShareText", footer.shareText);
+        setText("footerCopyright", footer.copyright);
+        setText("footerOwner", footer.owner);
+
+        const shareUrl = footer.whatsappShareUrl ||
+            (
+                footer.shareText && seo.websiteUrl
+                    ? "https://api.whatsapp.com/send?text=" +
+                      encodeURIComponent(
+                          footer.shareText + " " + seo.websiteUrl
+                      )
+                    : ""
+            );
+
+        setLink(
+            "footerWhatsAppLink",
+            "",
+            shareUrl
+        );
+
+        setImage(
+            "footerWhatsAppIcon",
+            footer.whatsappIconUrl
+        );
+
+        const whatsappLink =
+            document.getElementById("footerWhatsAppLink");
+
+        if (whatsappLink && !safeUrl(footer.whatsappIconUrl)) {
+            whatsappLink.hidden = true;
+        }
+
+        setLink(
+            "privacyPolicyLink",
+            footer.privacyPolicyLabel || "Privacy Policy",
+            footer.privacyPolicyUrl
+        );
+
+        setLink(
+            "termsLink",
+            footer.termsLabel || "Terms And Conditions",
+            footer.termsUrl
+        );
+
+        setLink(
+            "refundPolicyLink",
+            footer.refundPolicyLabel || "Refund Policy",
+            footer.refundPolicyUrl
+        );
+    }
+
+    // Config loading promise
+    window.HOMEPAGE_CONFIG_PROMISE = (async function () {
+        try {
+            const response = await fetch(CONFIG_API, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                cache: "no-store",
+                credentials: "omit"
+            });
+
+            if (!response.ok) {
+                throw new Error("Homepage config API failed: " + response.status);
+            }
+
+            const result = await response.json();
+
+            const config =
+                result.config ||
+                result.homepageConfig ||
+                (result.data && result.data.config) ||
+                result.data ||
+                result;
+
+            if (!config || typeof config !== "object") {
+                throw new Error("Invalid homepage config.");
+            }
+
+            if (config.enabled === false) {
+                throw new Error("Homepage config is disabled.");
+            }
+
+            // Save config globally for other scripts
+            window.HOMEPAGE_CONFIG = config;
+
+            loadHomepage(config);
+
+            return config;
+
+        } catch (error) {
+            console.error("Homepage config loading failed:", error);
+            return null;
+        }
+    })();
+
+})();
+</script>
+    
     
 <script>
   // Right Click Disable
