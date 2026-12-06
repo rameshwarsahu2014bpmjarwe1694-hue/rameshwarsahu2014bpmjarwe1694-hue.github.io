@@ -274,11 +274,11 @@ if (isPWA) {
 
 <section class="hero">
     <div class="hero-box">
-        <img src="RSH.png?v=9" class="logo" alt="Logo">
+        <img src="RSH.png?v=9" class="logo" alt="Rameshwar Sahu GDS Study Hub Logo" decoding="async" fetchpriority="high">
         <h1>RAMESHWAR SAHU GDS DEPARTMENTAL EXAM STUDY HUB</h1>
 
         <div id="actionArea">
-            <button id="installBtn" onclick="installApp()" style="padding:12px 18px;background:#ffd600;color:#000;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;">
+            <button id="installBtn" type="button" style="padding:12px 18px;background:#ffd600;color:#000;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;">
                 📲 Install / Download Android App
             </button>
 
@@ -333,6 +333,7 @@ GDS Departmental Exam भारतीय डाक विभाग के ग्
 इस प्लेटफ़ॉर्म पर GDS Departmental Exam की तैयारी के लिए Updated Notes, Previous Year Question Papers (PYQ), PDF Study Material, Chapter-wise Mock Tests, Online Practice Test, Result Analysis तथा नियमित रूप से अपडेट की गई अध्ययन सामग्री उपलब्ध कराई जाती है। वेबसाइट मोबाइल एवं कंप्यूटर दोनों पर आसानी से उपयोग की जा सकती है। हमारा उद्देश्य प्रत्येक अभ्यर्थी को विश्वसनीय, सरल एवं नवीनतम अध्ययन सामग्री उपलब्ध कराकर उसकी विभागीय परीक्षा की तैयारी को अधिक प्रभावी बनाना है।
 </p>
 </section>
+    <section class="section">
     <div class="disclaimer">
         <h3>⚠️ डिस्क्लेमर (Disclaimer)</h3>
         <p>यह वेबसाइट केवल शैक्षिक उद्देश्य के लिए है।</p>
@@ -343,7 +344,7 @@ GDS Departmental Exam भारतीय डाक विभाग के ग्
     <p>Share This Website on WhatsApp</p>
     
         <a href="https://api.whatsapp.com/send?text=Check%20this%20useful%20website:%20https://rsh.gdsnotes.in/" target="_blank" rel="noopener noreferrer">
-        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" class="footer-whatsapp">
+        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" class="footer-whatsapp" alt="Share on WhatsApp" loading="lazy" decoding="async">
     </a>
 
     <div style="background-color: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #ddd; font-family: sans-serif; margin-top:15px;">
@@ -359,9 +360,9 @@ GDS Departmental Exam भारतीय डाक विभाग के ग्
 </footer>
 
 <script>
-function installApp() {
+document.getElementById("installBtn").addEventListener("click", function () {
     window.location.assign("https://rsh.gdsnotes.in/app-release.apk");
-}
+});
 let checkAttempts = 0;
 const maxAttempts = 30; // 3 सेकंड तक लगातार चेक करेगा
 
