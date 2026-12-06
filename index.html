@@ -359,73 +359,86 @@ GDS Departmental Exam भारतीय डाक विभाग के ग्
     <p> OWNER & FOUNDER RAMESHWAR PRASAD SAHU </p>
 </footer>
 
+
 <script>
-document.getElementById("installBtn").addEventListener("click", function () {
-    window.location.assign("https://rsh.gdsnotes.in/app-release.apk");
-});
+// ---------- Install Button ----------
+const installButton = document.getElementById("installBtn");
+
+if (installButton) {
+    installButton.addEventListener("click", function () {
+        window.location.assign("https://rsh.gdsnotes.in/app-release.apk");
+    });
+}
+
+// ---------- Environment Detection ----------
 let checkAttempts = 0;
-const maxAttempts = 30; // 3 सेकंड तक लगातार चेक करेगा
+const maxAttempts = 30;
 
 function detectEnvironment() {
     const loginGroup = document.getElementById("loginRegisterGroup");
-    const installButton = document.getElementById("installBtn");
+    const installBtn = document.getElementById("installBtn");
 
-    if (!loginGroup || !installButton) return;
+    if (!loginGroup || !installBtn) return false;
 
-    const isAndroidBridge = typeof window.AndroidBridge === "object" && window.AndroidBridge !== null;
+    const isAndroidBridge =
+        typeof window.AndroidBridge === "object" &&
+        window.AndroidBridge !== null;
 
-    // 2. Check User Agent for WebView signatures
     const ua = String(navigator.userAgent || "");
-    const isWebViewUA = ua.includes("wv") || ua.includes("AndroidApp") || ua.includes("Version/") && ua.includes("Chrome/");
 
-    // 3. App Detection
+    const isWebViewUA =
+        /;\s*wv\)/i.test(ua) ||
+        /AndroidApp/i.test(ua) ||
+        (/Version\/[\d.]+/i.test(ua) && /Chrome\/[\d.]+/i.test(ua));
+
     if (isAndroidBridge) {
-        // ऐप में है -> Show Login/Register, Hide Download
         loginGroup.style.display = "flex";
-        installButton.style.display = "none";
-        return true; 
-    } else if (isWebViewUA && checkAttempts > 5) {
-        // अगर UserAgent से WebView लग रहा है तो 500ms बाद लॉगिन शो करो
+        installBtn.style.display = "none";
+        return true;
+    }
+
+    if (isWebViewUA && checkAttempts > 5) {
         loginGroup.style.display = "flex";
-        installButton.style.display = "none";
+        installBtn.style.display = "none";
         return true;
     }
 
     checkAttempts++;
 
-    // अगर 3 सेकंड बाद भी App/Bridge नहीं मिलता, तो ब्राउज़र घोषित कर डाउनलोड दिखाओ
     if (checkAttempts >= maxAttempts) {
         loginGroup.style.display = "none";
-        installButton.style.display = "inline-block";
+        installBtn.style.display = "inline-block";
         return true;
     }
 
     return false;
 }
 
-// बार-बार चेक करने का लूप (जब तक ब्रिज लोड न हो जाए)
-const timer = window.setInterval(() => {
+// ---------- Environment Check Loop ----------
+const timer = window.setInterval(function () {
     if (detectEnvironment()) {
-        clearInterval(timer);
+        window.clearInterval(timer);
     }
 }, 100);
-// Service Worker Registration
+
+// ---------- Service Worker Registration ----------
 if ("serviceWorker" in navigator) {
-    window.addEventListener("load", async () => {
+    window.addEventListener("load", async function () {
         try {
             const reg = await navigator.serviceWorker.register("./sw.js", {
-    scope: "./",
-    updateViaCache: "none"
-});
- // Check for updates every load
+                scope: "./",
+                updateViaCache: "none"
+            });
+
             reg.update();
+
         } catch (err) {
             console.error("Service Worker registration failed.");
         }
     });
 }
-
 </script>
+    
 <script>
   // Right Click Disable
   document.addEventListener("contextmenu", function (event) {
