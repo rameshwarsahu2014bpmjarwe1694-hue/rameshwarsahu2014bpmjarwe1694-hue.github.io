@@ -612,9 +612,17 @@ if ("serviceWorker" in navigator) {
         setText("loginLink", app.loginButtonText);
         setText("registerLink", app.registerButtonText);
 
-        // Contact
-        setText("contactPhone", contact.phone);
-        setText("contactWhatsApp", contact.whatsapp);
+        
+// Contact
+setText(
+    "contactPhone",
+    contact.phone ? "Contact: " + contact.phone : ""
+);
+
+setText(
+    "contactWhatsApp",
+    contact.whatsapp ? "WhatsApp: " + contact.whatsapp : ""
+);
 
         const emails = Array.isArray(contact.emails)
             ? contact.emails.join(" | ")
@@ -631,9 +639,14 @@ if ("serviceWorker" in navigator) {
 
         setText("breadcrumbCurrent", seo.pageTitle || seo.siteName);
 
-        // Features
-        setText("featuresHeading", config.featuresHeading);
-        loadFeatures(config.features);
+        
+// Features
+setText(
+    "featuresHeading",
+    config.featuresHeading || "⭐ Why Choose Us?"
+);
+
+loadFeatures(config.features);
 
         // Three Content Sections
         loadSections(config.sections);
