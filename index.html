@@ -226,118 +226,148 @@ if (isPWA) {
 
 <div id="migrationScreen" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#ffffff;z-index:999999;justify-content:center;align-items:center;text-align:center;padding:20px;">
     <div style="max-width:420px;">
-        <img src="icon-192.png" width="100" height="100" alt="App Icon">
-        <h2 id="migrationTitle">🚀 Native Android App</h2>
-        <p id="migrationMessage">
-            Better Performance<br>
-            Auto Updates<br>
-            More Features
-        </p>
-        <button id="primaryButton" style="width:100%;padding:14px;margin-top:15px;background:#8d151a;color:#fff;border:none;border-radius:8px;font-size:16px;">
-            📥 Download Native App
-        </button>
-        <button id="secondaryButton" style="width:100%;padding:14px;margin-top:10px;background:#444;color:#fff;border:none;border-radius:8px;font-size:16px;">
-            📖 Install Guide
-        </button>
+
+        <img id="migrationIcon" width="100" height="100" alt="">
+
+        <h2 id="migrationTitle"></h2>
+
+        <p id="migrationMessage"></p>
+
+        <button id="primaryButton" type="button" style="width:100%;padding:14px;margin-top:15px;background:#8d151a;color:#fff;border:none;border-radius:8px;font-size:16px;"></button>
+
+        <button id="secondaryButton" type="button" style="width:100%;padding:14px;margin-top:10px;background:#444;color:#fff;border:none;border-radius:8px;font-size:16px;"></button>
+
     </div>
 </div>
+
 
 <section class="hero">
     <div class="hero-box">
-        <img src="RSH.png?v=9" class="logo" alt="Rameshwar Sahu GDS Study Hub Logo" decoding="async" fetchpriority="high">
-        <h1>RAMESHWAR SAHU GDS DEPARTMENTAL EXAM STUDY HUB</h1>
+
+        <img id="siteLogo" class="logo" alt="" decoding="async" fetchpriority="high">
+
+        <h1 id="siteHeading"></h1>
 
         <div id="actionArea">
-            <button id="installBtn" type="button" style="padding:12px 18px;background:#ffd600;color:#000;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;">
-                📲 Install / Download Android App
+
+            <button id="installBtn" type="button"
+                style="padding:12px 18px;background:#ffd600;color:#000;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;">
             </button>
 
             <div class="btn-group" id="loginRegisterGroup">
-                <a href="login.html" class="btn btn-login">Candidate Login</a>
-                <a href="register.html" class="btn btn-register">Register</a>
+                <a href="login.html" class="btn btn-login" id="loginLink"></a>
+                <a href="register.html" class="btn btn-register" id="registerLink"></a>
             </div>
+
         </div>
     </div>
 </section>
+
 
 <div class="contact">
-    <span>📞 Contact Us: +91 8963999086</span>
-    <span>🟢 WhatsApp: 8963999086</span>
-    <span>📧 E-mail: gdsdepartmentalstudysupport@gmail.com & rameshwarsahu2014bpmjarwe1694@gmail.com</span>
+    <span id="contactPhone"></span>
+    <span id="contactWhatsApp"></span>
+    <span id="contactEmail"></span>
 </div>
-<nav aria-label="Breadcrumb" style="max-width:1000px;margin:20px auto 0;padding:0 15px;font-size:15px;">
+<nav id="breadcrumbNav" aria-label="Breadcrumb"
+     style="max-width:1000px;margin:20px auto 0;padding:0 15px;font-size:15px;">
     <ol style="list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;">
-        <li><a href="/" style="color:#8d151a;text-decoration:none;">🏠 Home</a></li>
+        <li><a id="breadcrumbHome" style="color:#8d151a;text-decoration:none;"></a></li>
         <li>/</li>
-        <li style="color:#555;">GDS Departmental Exam Study Hub</li>
+        <li id="breadcrumbCurrent" style="color:#555;"></li>
     </ol>
 </nav>
+
 <section class="section">
-    <h2 style="text-align:center;color:#8d151a;">Why Choose Us?</h2>
+    <h2 id="featuresHeading"
+        style="text-align:center;color:#8d151a;"></h2>
 
-    <div class="cards">
-        <div class="card"><h3>📘 Updated Notes</h3><p>Latest syllabus based notes.</p></div>
-        <div class="card"><h3>📝 Mock Tests</h3><p>Practice tests with results.</p></div>
-        <div class="card"><h3>📚 PDF Study Material</h3><p>Downloadable content.</p></div>
-        <div class="card"><h3>🚀 Smart Preparation</h3><p>Fast learning platform.</p></div>
-    </div>
+    <div class="cards" id="featuresContainer"></div>
 </section>
-    <section class="section">
-<h2 style="color:#8d151a;text-align:center;">📖 GDS Departmental Exam क्या है?</h2>
 
-<p style="line-height:1.9;text-align:justify;margin-top:15px;">
-GDS Departmental Exam भारतीय डाक विभाग के ग्रामीण डाक सेवकों (Gramin Dak Sevaks) के लिए आयोजित विभागीय प्रतियोगी परीक्षा है। इस परीक्षा के माध्यम से योग्य अभ्यर्थियों को MTS, Postman, Mail Guard तथा Postal Assistant/Sorting Assistant (PA/SA) जैसे पदों पर पदोन्नति का अवसर मिलता है। परीक्षा में Postal Manual, India Post Payments Bank (IPPB), Banking, PLI/RPLI, Mail Operations, Rules, General Knowledge, Reasoning तथा Computer से संबंधित प्रश्न पूछे जाते हैं। इस वेबसाइट का उद्देश्य नवीनतम सिलेबस के अनुसार सम्पूर्ण अध्ययन सामग्री एक ही स्थान पर उपलब्ध कराना है।
-</p>
+<section class="section" id="contentSection1">
+    <h2 id="contentHeading1"
+        style="color:#8d151a;text-align:center;"></h2>
+
+    <p id="contentDescription1"
+       style="line-height:1.9;text-align:justify;margin-top:15px;"></p>
 </section>
+    
+
+<section class="section" id="contentSection2">
+    <h2 id="contentHeading2"
+        style="color:#8d151a;text-align:center;"></h2>
+
+    <p id="contentDescription2"
+       style="line-height:1.9;text-align:justify;margin-top:15px;"></p>
+</section>
+
+
+<section class="section" id="contentSection3">
+    <h2 id="contentHeading3"
+        style="color:#8d151a;text-align:center;"></h2>
+
+    <p id="contentDescription3"
+       style="line-height:1.9;text-align:justify;margin-top:15px;"></p>
+</section>
+
+    
 <section class="section">
-<h2 style="color:#8d151a;text-align:center;">🎯 MTS, Postman एवं PA/SA की तैयारी कैसे करें?</h2>
-
-<p style="line-height:1.9;text-align:justify;margin-top:15px;">
-सफलता प्राप्त करने के लिए सबसे पहले नवीनतम सिलेबस का अध्ययन करें। इसके बाद विषयवार Notes पढ़ें, पिछले वर्षों के प्रश्नपत्र (PYQ) हल करें और नियमित रूप से Mock Test देकर अपनी तैयारी का मूल्यांकन करें। समय-समय पर विभागीय नियमों एवं अपडेट का अध्ययन करें। प्रतिदिन अभ्यास करने से गति और सटीकता दोनों में सुधार होता है। हमारी वेबसाइट पर उपलब्ध Mock Tests वास्तविक परीक्षा के अनुरूप तैयार किए गए हैं ताकि अभ्यर्थी परीक्षा का अनुभव पहले से प्राप्त कर सकें।
-</p>
-</section>
-<section class="section">
-<h2 style="color:#8d151a;text-align:center;">🚀 RAMESHWAR SAHU GDS Departmental Exam Study Hub की विशेषताएँ</h2>
-
-<p style="line-height:1.9;text-align:justify;margin-top:15px;">
-इस प्लेटफ़ॉर्म पर GDS Departmental Exam की तैयारी के लिए Updated Notes, Previous Year Question Papers (PYQ), PDF Study Material, Chapter-wise Mock Tests, Online Practice Test, Result Analysis तथा नियमित रूप से अपडेट की गई अध्ययन सामग्री उपलब्ध कराई जाती है। वेबसाइट मोबाइल एवं कंप्यूटर दोनों पर आसानी से उपयोग की जा सकती है। हमारा उद्देश्य प्रत्येक अभ्यर्थी को विश्वसनीय, सरल एवं नवीनतम अध्ययन सामग्री उपलब्ध कराकर उसकी विभागीय परीक्षा की तैयारी को अधिक प्रभावी बनाना है।
-</p>
-</section>
-    <section class="section">
     <div class="disclaimer">
-        <h3>⚠️ डिस्क्लेमर (Disclaimer)</h3>
-        <p>यह वेबसाइट केवल शैक्षिक उद्देश्य के लिए है।</p>
+        <h3 id="disclaimerHeading"></h3>
+        <p id="disclaimerText"></p>
     </div>
 </section>
+
 
 <footer>
-    <p>Share This Website on WhatsApp</p>
-    
-        <a href="https://api.whatsapp.com/send?text=Check%20this%20useful%20website:%20https://rsh.gdsnotes.in/" target="_blank" rel="noopener noreferrer">
-        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" class="footer-whatsapp" alt="Share on WhatsApp" loading="lazy" decoding="async">
+    <p id="footerShareText"></p>
+
+    <a id="footerWhatsAppLink"
+       target="_blank"
+       rel="noopener noreferrer"
+       hidden>
+        <img id="footerWhatsAppIcon"
+             class="footer-whatsapp"
+             alt=""
+             loading="lazy"
+             decoding="async">
     </a>
 
-    <div style="background-color: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #ddd; font-family: sans-serif; margin-top:15px;">
-        <div style="margin-bottom: 10px;">
-            <a href="privacy-policy.html" style="text-decoration: none; color: #333; margin: 0 10px; font-size: 14px;">Privacy Policy</a> | 
-            <a href="terms-and-conditions.html" style="text-decoration: none; color: #333; margin: 0 10px; font-size: 14px;">Terms And Conditions</a> | 
-            <a href="refund-policy.html" style="text-decoration: none; color: #333; margin: 0 10px; font-size: 14px;">Refund Policy</a>
+    <div style="background-color:#f8f9fa;padding:20px;text-align:center;border-top:1px solid #ddd;font-family:sans-serif;margin-top:15px;">
+        <div style="margin-bottom:10px;">
+            <a id="privacyPolicyLink"
+               style="text-decoration:none;color:#333;margin:0 10px;font-size:14px;"></a>
+            |
+            <a id="termsLink"
+               style="text-decoration:none;color:#333;margin:0 10px;font-size:14px;"></a>
+            |
+            <a id="refundPolicyLink"
+               style="text-decoration:none;color:#333;margin:0 10px;font-size:14px;"></a>
         </div>
     </div>
-    
-    <p> © 2026 RAMESHWAR SAHU GDS DEPARTMENTAL EXAM STUDY HUB </p>
-    <p> OWNER & FOUNDER RAMESHWAR PRASAD SAHU </p>
+
+    <p id="footerCopyright"></p>
+    <p id="footerOwner"></p>
 </footer>
 
 
 <script>
+
 // ---------- Install Button ----------
 const installButton = document.getElementById("installBtn");
 
 if (installButton) {
-    installButton.addEventListener("click", function () {
-        window.location.assign("https://rsh.gdsnotes.in/app-release.apk");
-    });
+    installButton.onclick = function () {
+        const apkUrl = window.HOMEPAGE_CONFIG?.app?.apkUrl;
+
+        if (!apkUrl) {
+            alert("APK लिंक उपलब्ध नहीं है।");
+            return;
+        }
+
+        window.location.assign(apkUrl);
+    };
 }
 
 // ---------- Environment Detection ----------
