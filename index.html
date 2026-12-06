@@ -624,11 +624,15 @@ setText(
     contact.whatsapp ? "WhatsApp: " + contact.whatsapp : ""
 );
 
-        const emails = Array.isArray(contact.emails)
-            ? contact.emails.join(" | ")
-            : "";
+        
+const emails = Array.isArray(contact.emails)
+    ? contact.emails.join(" | ")
+    : "";
 
-        setText("contactEmail", emails);
+setText(
+    "contactEmail",
+    emails ? "Email: " + emails : ""
+);
 
         // Breadcrumb
         setLink(
