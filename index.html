@@ -732,52 +732,95 @@ loadFeatures(config.features);
             footer.refundPolicyUrl
         );
     }
+// Config loading promise
+const HOMEPAGE_CONFIG_STORAGE_KEY = "rsh_homepage_config_v1";
 
-    // Config loading promise
-    window.HOMEPAGE_CONFIG_PROMISE = (async function () {
-        try {
-            const response = await fetch(CONFIG_API, {
-                method: "GET",
-                headers: {
-                    "Accept": "application/json"
-                },
-                cache: "no-store",
-                credentials: "omit"
-            });
+window.HOMEPAGE_CONFIG_PROMISE = (async function () {
+    let cachedConfig = null;
 
-            if (!response.ok) {
-                throw new Error("Homepage config API failed: " + response.status);
+    // 1. Load from localStorage immediately
+    try {
+        const savedConfig = localStorage.getItem(
+            HOMEPAGE_CONFIG_STORAGE_KEY
+        );
+
+        if (savedConfig) {
+            const parsedConfig = JSON.parse(savedConfig);
+
+            if (
+                parsedConfig &&
+                typeof parsedConfig === "object" &&
+                parsedConfig.enabled !== false
+            ) {
+                cachedConfig = parsedConfig;
+
+                window.HOMEPAGE_CONFIG = cachedConfig;
+                loadHomepage(cachedConfig);
             }
-
-            const result = await response.json();
-
-            const config =
-                result.config ||
-                result.homepageConfig ||
-                (result.data && result.data.config) ||
-                result.data ||
-                result;
-
-            if (!config || typeof config !== "object") {
-                throw new Error("Invalid homepage config.");
-            }
-
-            if (config.enabled === false) {
-                throw new Error("Homepage config is disabled.");
-            }
-
-            // Save config globally for other scripts
-            window.HOMEPAGE_CONFIG = config;
-
-            loadHomepage(config);
-
-            return config;
-
-        } catch (error) {
-            console.error("Homepage config loading failed:", error);
-            return null;
         }
-    })();
+    } catch (error) {
+        console.error("Homepage local cache error:", error.message);
+    }
+
+    // 2. Fetch latest config from server
+    try {
+        const response = await fetch(CONFIG_API, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            cache: "no-store",
+            credentials: "omit"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Homepage config API failed: " + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        const config =
+            result.config ||
+            result.homepageConfig ||
+            (result.data && result.data.config) ||
+            result.data ||
+            result;
+
+        if (!config || typeof config !== "object") {
+            throw new Error("Invalid homepage config.");
+        }
+
+        if (config.enabled === false) {
+            throw new Error("Homepage config is disabled.");
+        }
+
+        // 3. Update global config
+        window.HOMEPAGE_CONFIG = config;
+
+        // 4. Update localStorage cache
+        try {
+            localStorage.setItem(
+                HOMEPAGE_CONFIG_STORAGE_KEY,
+                JSON.stringify(config)
+            );
+        } catch (error) {
+            console.error("Homepage cache save error:", error.message);
+        }
+
+        // 5. Render latest config
+        loadHomepage(config);
+
+        return config;
+
+    } catch (error) {
+        console.error("Homepage config loading failed:", error);
+
+        // 6. Use cached config if server is unavailable
+        return cachedConfig;
+    }
+})();
 
 })();
 </script>
