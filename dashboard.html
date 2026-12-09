@@ -29,7 +29,15 @@ body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;}
       <span id="nameTop"></span>
     </div>
   </div>
-</div><div class="container"><div class="welcome" id="welcome">Loading user...</div><div class="cardGrid">
+</div><div class="container"><div class="welcome" id="welcome">Loading user...</div>
+<div style="background:#fff;padding:15px;border-radius:12px;margin-bottom:15px;">
+  <button id="registerPasskeyBtn" type="button"
+    style="background:#007bff;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;">
+    🔐 Register Passkey
+  </button>
+  <p id="passkeyRegisterStatus" style="font-size:13px;color:#555;margin:10px 0 0;"></p>
+</div> 
+  <div class="cardGrid">
   <a class="card" href="ai-helper.html" style="background: linear-gradient(135deg, #007bff, #6f42c1); color: #fff;">🤖 RAMESHWAR SAHU AI STUDY HUB</a>
   <a class="card" href="syllabus.html">📘 Syllabus (EXAM PATTERN)</a>
   <a class="card" href="notes.html">📚 COMPLETE BOOK THEORY NOTES</a>
@@ -57,7 +65,150 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+// ==========================================
+// WEB PASSKEY REGISTRATION
+// ==========================================
 
+function base64urlToBuffer(value) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+}
+
+function bufferToBase64url(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+
+  bytes.forEach(byte => {
+    binary += String.fromCharCode(byte);
+  });
+
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+const passkeyButton = document.getElementById("registerPasskeyBtn");
+const passkeyStatus = document.getElementById("passkeyRegisterStatus");
+
+passkeyButton.addEventListener("click", async () => {
+  const user = auth.currentUser;
+
+  if (!user) {
+    passkeyStatus.innerText = "Please login first.";
+    return;
+  }
+
+  if (!window.PublicKeyCredential || !navigator.credentials) {
+    passkeyStatus.innerText = "This browser does not support Passkeys.";
+    return;
+  }
+
+  try {
+    passkeyButton.disabled = true;
+    passkeyStatus.innerText = "Preparing Passkey registration...";
+
+    const idToken = await user.getIdToken();
+
+    // 1. Get registration options
+    const startResponse = await fetch(
+      "https://payment-backend-2-g6go.onrender.com/api/passkey/register/start",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + idToken
+        }
+      }
+    );
+
+    const startData = await startResponse.json();
+
+    if (!startResponse.ok || !startData.success) {
+      throw new Error(startData.error || "REGISTRATION_START_FAILED");
+    }
+
+    const publicKey = startData.options;
+
+    publicKey.challenge = base64urlToBuffer(publicKey.challenge);
+    publicKey.user.id = base64urlToBuffer(publicKey.user.id);
+
+    if (publicKey.excludeCredentials) {
+      publicKey.excludeCredentials = publicKey.excludeCredentials.map(item => ({
+        ...item,
+        id: base64urlToBuffer(item.id)
+      }));
+    }
+
+    // 2. Create Passkey
+    const credential = await navigator.credentials.create({
+      publicKey
+    });
+
+    if (!credential) {
+      throw new Error("PASSKEY_CREATION_CANCELLED");
+    }
+
+    // 3. Prepare credential response
+    const credentialData = {
+      id: credential.id,
+      rawId: bufferToBase64url(credential.rawId),
+      type: credential.type,
+      response: {
+        clientDataJSON: bufferToBase64url(
+          credential.response.clientDataJSON
+        ),
+        attestationObject: bufferToBase64url(
+          credential.response.attestationObject
+        ),
+        transports: credential.response.getTransports
+          ? credential.response.getTransports()
+          : []
+      },
+      clientExtensionResults: credential.getClientExtensionResults()
+    };
+
+    // 4. Verify registration on server
+    const completeResponse = await fetch(
+      "https://payment-backend-2-g6go.onrender.com/api/passkey/register/complete",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + idToken
+        },
+        body: JSON.stringify({
+          challengeId: startData.challengeId,
+          credential: credentialData
+        })
+      }
+    );
+
+    const completeData = await completeResponse.json();
+
+    if (!completeResponse.ok || !completeData.success) {
+      throw new Error(
+        completeData.error || "PASSKEY_REGISTRATION_FAILED"
+      );
+    }
+
+    passkeyStatus.innerText = "✅ Passkey registered successfully!";
+  } catch (error) {
+    console.error("Passkey registration error:", error);
+
+    passkeyStatus.innerText =
+      error.message === "PASSKEY_CREATION_CANCELLED"
+        ? "Passkey registration cancelled."
+        : "Registration failed: " + error.message;
+  } finally {
+    passkeyButton.disabled = false;
+  }
+});
+
+// ==========================================
+// END WEB PASSKEY REGISTRATION
+// ==========================================
 // ✅ SESSION PERSISTENCE
 await setPersistence(auth, browserLocalPersistence);
 
