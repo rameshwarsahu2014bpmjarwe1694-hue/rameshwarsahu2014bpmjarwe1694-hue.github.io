@@ -99,6 +99,222 @@ alert(error.message);
 };
 
 /* =========================
+CANDIDATE PASSKEY LOGIN
+========================= */
+
+window.candidatePasskeyLogin = async function () {
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const status = document.getElementById("passkeyStatus");
+
+    if (!email) {
+        alert("Please enter your registered email first.");
+        return;
+    }
+
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+        alert("Passkey is not supported in this browser.");
+        return;
+    }
+
+    const BACKEND_URL = "https://payment-backend-2-g6go.onrender.com";
+
+    function decodeBase64URL(value) {
+        const base64 = value
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+        const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+
+        return Uint8Array.from(
+            atob(padded),
+            character => character.charCodeAt(0)
+        );
+    }
+
+    function encodeBase64URL(buffer) {
+        const bytes = new Uint8Array(buffer);
+        let binary = "";
+
+        bytes.forEach(byte => {
+            binary += String.fromCharCode(byte);
+        });
+
+        return btoa(binary)
+            .replace(/\+/g, "-")
+            .replace(/\//g, "_")
+            .replace(/=+$/g, "");
+    }
+
+    try {
+
+        if (status) {
+            status.textContent = "Preparing Passkey login...";
+        }
+
+        // Step 1: Request authentication options
+
+        const startResponse = await fetch(
+            `${BACKEND_URL}/api/passkey/auth/start`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email })
+            }
+        );
+
+        const startData = await startResponse.json();
+
+        if (!startResponse.ok || !startData.success) {
+            throw new Error(
+                startData.error || "Passkey login unavailable."
+            );
+        }
+
+        const publicKey = startData.options;
+
+        publicKey.challenge = decodeBase64URL(publicKey.challenge);
+
+        if (publicKey.allowCredentials) {
+            publicKey.allowCredentials =
+                publicKey.allowCredentials.map(item => ({
+                    ...item,
+                    id: decodeBase64URL(item.id)
+                }));
+        }
+
+        // Step 2: Ask browser/device for Passkey
+
+        if (status) {
+            status.textContent = "Verify your Passkey...";
+        }
+
+        const assertion = await navigator.credentials.get({
+            publicKey
+        });
+
+        if (!assertion) {
+            throw new Error("Passkey verification cancelled.");
+        }
+
+        // Step 3: Convert assertion to JSON
+
+        const credential = {
+            id: assertion.id,
+            rawId: encodeBase64URL(assertion.rawId),
+            type: assertion.type,
+
+            response: {
+                clientDataJSON: encodeBase64URL(
+                    assertion.response.clientDataJSON
+                ),
+
+                authenticatorData: encodeBase64URL(
+                    assertion.response.authenticatorData
+                ),
+
+                signature: encodeBase64URL(
+                    assertion.response.signature
+                ),
+
+                userHandle: assertion.response.userHandle
+                    ? encodeBase64URL(assertion.response.userHandle)
+                    : null
+            },
+
+            clientExtensionResults:
+                assertion.getClientExtensionResults()
+        };
+
+        // Step 4: Verify assertion on server
+
+        if (status) {
+            status.textContent = "Verifying Passkey...";
+        }
+
+        const verifyResponse = await fetch(
+            `${BACKEND_URL}/api/passkey/auth/complete`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    challengeId: startData.challengeId,
+                    credential
+                })
+            }
+        );
+
+        const verifyData = await verifyResponse.json();
+
+        if (
+            !verifyResponse.ok ||
+            !verifyData.success ||
+            !verifyData.firebaseCustomToken
+        ) {
+            throw new Error(
+                verifyData.error || "Passkey verification failed."
+            );
+        }
+
+        // Step 5: Firebase login using Custom Token
+
+        if (!window.signInWithCustomToken) {
+            throw new Error("Firebase Custom Token login is not ready.");
+        }
+
+        const userCredential = await window.signInWithCustomToken(
+            window.auth,
+            verifyData.firebaseCustomToken
+        );
+
+        const user = userCredential.user;
+
+        // Ensure candidate profile exists
+
+        const { doc, getDoc, setDoc } = await import(
+            "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        );
+
+        const candidateRef = doc(window.db, "candidates", user.uid);
+        const candidateSnapshot = await getDoc(candidateRef);
+
+        if (!candidateSnapshot.exists()) {
+            await setDoc(candidateRef, {
+                uid: user.uid,
+                email: user.email,
+                name: "",
+                mobile: "",
+                createdAt: new Date().toISOString()
+            });
+        }
+
+        if (status) {
+            status.textContent = "Login successful.";
+        }
+
+        window.location.href = "dashboard.html";
+
+    } catch (error) {
+
+        console.error("Passkey login error:", error);
+
+        if (status) {
+            status.textContent = "Passkey login failed.";
+        }
+
+        alert(
+            error.name === "NotAllowedError"
+                ? "Passkey cancelled or not available on this device."
+                : error.message || "Passkey login failed."
+        );
+    }
+};
+
+/* =========================
 RESET PASSWORD
 ========================= */
 window.resetPassword = function () {
