@@ -171,9 +171,19 @@ window.addEventListener(
     "rshNativeBiometricError",
     function (event) {
 
+        const error = String(event.detail || "");
+
+        const registrationOptions =
+            document.getElementById("biometricRegistrationOptions");
+
         document.getElementById("secondFactorStatus").textContent =
-            "Fingerprint verification failed: " +
-            (event.detail || "Unknown error");
+            "Fingerprint verification failed: " + error;
+
+        if (error.includes("BIOMETRIC_NOT_REGISTERED")) {
+            registrationOptions.hidden = false;
+        } else {
+            registrationOptions.hidden = true;
+        }
     }
 );
 /* =========================
