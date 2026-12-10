@@ -76,9 +76,6 @@ body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;}
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    console.log("Firebase initialized:", !!app);
-    console.log("Auth initialized:", !!auth);
-    console.log("Firestore initialized:", !!db);
 // ✅ SESSION PERSISTENCE
 await setPersistence(auth, browserLocalPersistence);
 
