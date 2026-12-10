@@ -90,7 +90,22 @@ cursor:pointer;
     <button type="button" onclick="startNativeBiometricSecondFactor()">
         🔒 Verify with Fingerprint
     </button>
+    <!-- SHOW ONLY WHEN BIOMETRIC NOT REGISTERED -->
+<div id="biometricRegistrationOptions" hidden>
 
+    <p>Fingerprint अभी Register नहीं है।</p>
+
+    <button type="button"
+        onclick="startPhoneLockFingerprint()">
+        🔒 Use Phone Lock Fingerprint
+    </button>
+
+    <button type="button"
+        onclick="registerNativeBiometric()">
+        🆕 Register Fingerprint
+    </button>
+
+</div>
     <button type="button" onclick="startOtpSecondFactor()">
         📱 Verify with OTP
     </button>
