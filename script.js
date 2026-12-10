@@ -86,8 +86,27 @@ createdAt: new Date().toISOString()
 });
 }
 
-alert("Login Successful");
-window.location.href = "dashboard.html";
+// Save Firebase authenticated user for second verification
+window.pendingSecondFactorUser = user;
+window.pendingSecondFactorIdToken = await user.getIdToken();
+
+// Hide email/password login controls
+document.getElementById("loginEmail").hidden = true;
+document.getElementById("loginPassword").hidden = true;
+
+document.querySelector(
+    'button[onclick="candidateLogin()"]'
+).hidden = true;
+
+document.querySelectorAll(".login-box > a").forEach(function(link) {
+    link.hidden = true;
+});
+
+// Show second-factor screen
+document.getElementById("secondFactorSection").hidden = false;
+
+document.getElementById("secondFactorStatus").textContent =
+    "अब Fingerprint, OTP या Passkey से सत्यापन करें।";
 
 })
 .catch(function (error) {
