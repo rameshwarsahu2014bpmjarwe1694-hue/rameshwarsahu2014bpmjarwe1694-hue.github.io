@@ -176,6 +176,7 @@ window.addEventListener(
             (event.detail || "Unknown error");
     }
 );
+/* =========================
 RESET PASSWORD
 ========================= */
 window.resetPassword = function () {
