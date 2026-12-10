@@ -79,7 +79,29 @@ cursor:pointer;
 <a href="index.html">⬅ Back Home</a>
 
 </div>
+<!-- SECOND FACTOR VERIFICATION -->
+<div id="secondFactorSection" hidden>
 
+    <h2>Security Verification</h2>
+
+    <p>Email और Password सत्यापित हो गए हैं।
+    अब दूसरा सत्यापन करें।</p>
+
+    <button type="button" onclick="startNativeBiometricSecondFactor()">
+        🔒 Verify with Fingerprint
+    </button>
+
+    <button type="button" onclick="startOtpSecondFactor()">
+        📱 Verify with OTP
+    </button>
+
+    <button type="button" onclick="startPasskeySecondFactor()">
+        🔑 Verify with Passkey
+    </button>
+
+    <p id="secondFactorStatus"></p>
+
+</div>
 <!-- FIREBASE -->
 <script type="module" src="firebase.js"></script>
 <script defer src="script.js"></script>
