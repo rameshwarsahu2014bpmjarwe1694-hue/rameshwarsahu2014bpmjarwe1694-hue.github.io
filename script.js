@@ -147,6 +147,42 @@ window.startNativeBiometricSecondFactor = function () {
         idToken
     );
 };
+// Phone ke enrolled fingerprint se verification
+window.startPhoneLockFingerprint = function () {
+    window.startNativeBiometricSecondFactor();
+};
+
+// Native fingerprint registration
+window.registerNativeBiometric = function () {
+
+    const user = window.pendingSecondFactorUser;
+    const idToken = window.pendingSecondFactorIdToken;
+
+    if (!user || !idToken) {
+        alert("Please login first.");
+        return;
+    }
+
+    if (!window.AndroidBridge ||
+        !window.AndroidBridge.registerNativeBiometric) {
+        alert("Fingerprint registration केवल Android APK में उपलब्ध है।");
+        return;
+    }
+
+    document.getElementById("secondFactorStatus").textContent =
+        "Fingerprint registration शुरू हो रहा है...";
+
+    window.AndroidBridge.registerNativeBiometric(user.uid, idToken);
+};
+
+// Registration success event
+window.addEventListener("rshNativeBiometricRegistered", function () {
+
+    document.getElementById("biometricRegistrationOptions").hidden = true;
+
+    document.getElementById("secondFactorStatus").textContent =
+        "Fingerprint सफलतापूर्वक Register हो गया। अब Fingerprint से Verify करें।";
+});
 window.addEventListener(
     "rshNativeBiometricAuthenticated",
     function (event) {
@@ -179,10 +215,9 @@ window.addEventListener(
         document.getElementById("secondFactorStatus").textContent =
             "Fingerprint verification failed: " + error;
 
-        if (error.includes("BIOMETRIC_NOT_REGISTERED")) {
-            registrationOptions.hidden = false;
-        } else {
-            registrationOptions.hidden = true;
+        if (registrationOptions) {
+            registrationOptions.hidden =
+                !error.includes("BIOMETRIC_NOT_REGISTERED");
         }
     }
 );
