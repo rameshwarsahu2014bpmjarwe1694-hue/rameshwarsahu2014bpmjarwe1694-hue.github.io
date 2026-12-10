@@ -389,3 +389,124 @@ document.addEventListener("click", resetLogoutTimer);
 document.addEventListener("scroll", resetLogoutTimer);
 
 document.addEventListener("touchstart", resetLogoutTimer);
+/* =========================
+EMAIL OTP SECOND FACTOR
+========================= */
+
+window.startEmailOtpSecondFactor = async function () {
+
+    const user = window.pendingSecondFactorUser;
+    const idToken = window.pendingSecondFactorIdToken;
+    const status = document.getElementById("emailOtpStatus");
+
+    if (!user || !idToken) {
+        alert("Please login with email and password first.");
+        return;
+    }
+
+    status.textContent = "Email OTP भेजा जा रहा है...";
+
+    try {
+        const sendResponse = await fetch(
+            "https://payment-backend-2-g6go.onrender.com/api/candidate-otp/email/send",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + idToken
+                },
+                body: JSON.stringify({})
+            }
+        );
+
+        const sendData = await sendResponse.json();
+
+        if (!sendResponse.ok || !sendData.success) {
+            throw new Error(sendData.error || "EMAIL_OTP_SEND_FAILED");
+        }
+
+        status.textContent =
+            "OTP आपके registered email पर भेज दिया गया है: " +
+            sendData.maskedEmail;
+
+        let otpInput = document.getElementById("emailOtpInput");
+
+        if (!otpInput) {
+            otpInput = document.createElement("input");
+            otpInput.id = "emailOtpInput";
+            otpInput.type = "text";
+            otpInput.inputMode = "numeric";
+            otpInput.autocomplete = "one-time-code";
+            otpInput.maxLength = 6;
+            otpInput.placeholder = "Enter 6-digit Email OTP";
+
+            const verifyButton = document.createElement("button");
+            verifyButton.type = "button";
+            verifyButton.textContent = "Verify Email OTP";
+            verifyButton.onclick = verifyEmailOtp;
+
+            status.after(otpInput);
+            otpInput.after(verifyButton);
+        }
+
+        window.emailOtpChallengeId = sendData.challengeId;
+
+    } catch (error) {
+        status.textContent = "Error: " + error.message;
+    }
+};
+
+
+/* VERIFY EMAIL OTP */
+
+window.verifyEmailOtp = async function () {
+
+    const user = window.pendingSecondFactorUser;
+    const idToken = window.pendingSecondFactorIdToken;
+    const otpInput = document.getElementById("emailOtpInput");
+    const status = document.getElementById("emailOtpStatus");
+
+    const otp = otpInput ? otpInput.value.trim() : "";
+
+    if (!/^[0-9]{6}$/.test(otp)) {
+        status.textContent = "कृपया 6 अंकों का सही OTP दर्ज करें।";
+        return;
+    }
+
+    try {
+        status.textContent = "OTP verify हो रहा है...";
+
+        const response = await fetch(
+            "https://payment-backend-2-g6go.onrender.com/api/candidate-otp/email/verify",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + idToken
+                },
+                body: JSON.stringify({
+                    challengeId: window.emailOtpChallengeId,
+                    otp: otp
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.secondFactorToken) {
+            throw new Error(data.error || "EMAIL_OTP_VERIFICATION_FAILED");
+        }
+
+        sessionStorage.setItem(
+            "biometricSessionToken",
+            data.secondFactorToken
+        );
+
+        status.textContent = "Email OTP सत्यापित हो गया।";
+
+        window.location.href = "dashboard.html";
+
+    } catch (error) {
+        status.textContent = "Verification failed: " + error.message;
+    }
+};
