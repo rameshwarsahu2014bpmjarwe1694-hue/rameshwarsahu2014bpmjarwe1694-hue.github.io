@@ -60,6 +60,77 @@ color:#0044cc;
 font-weight:bold;
 cursor:pointer;
 }
+/* MOBILE RESPONSIVE UI FIX */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto;
+    padding: 18px 12px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 380px;
+    padding: 24px 20px;
+    margin: auto;
+}
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+#secondFactorSection {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    padding: 26px 20px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    text-align: center;
+}
+
+#secondFactorSection h2 {
+    margin-top: 0;
+    font-size: 23px;
+}
+
+#secondFactorSection p {
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+#secondFactorSection button {
+    width: 100%;
+    margin: 9px 0;
+    padding: 14px 10px;
+    font-size: 15px;
+    border-radius: 10px;
+}
+
+#secondFactorSection [hidden],
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    .login-box,
+    #secondFactorSection {
+        padding: 22px 17px;
+        border-radius: 16px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+}
 </style>
 </head>
 
