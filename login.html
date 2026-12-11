@@ -61,75 +61,36 @@ font-weight:bold;
 cursor:pointer;
 }
 /* MOBILE RESPONSIVE UI FIX */
-
-* {
-    box-sizing: border-box;
-}
-
 body {
-    min-height: 100vh;
-    min-height: 100dvh;
-    height: auto;
-    padding: 18px 12px;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 20px;
 }
 
 .login-box {
-    width: 100%;
-    max-width: 380px;
-    padding: 24px 20px;
-    margin: auto;
-}
-
-input {
-    width: 100%;
-    box-sizing: border-box;
-    font-size: 16px;
+    order: 1 !important;
+    position: relative !important;
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 20px auto 0 !important;
+    flex-shrink: 0;
 }
 
 #secondFactorSection {
-    width: 100%;
-    max-width: 420px;
-    margin: auto;
-    padding: 26px 20px;
-    background: #ffffff;
-    border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
-    text-align: center;
+    order: 2 !important;
+    position: relative !important;
+    display: block;
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 0 auto 20px !important;
+    flex-shrink: 0;
 }
 
-#secondFactorSection h2 {
-    margin-top: 0;
-    font-size: 23px;
-}
-
-#secondFactorSection p {
-    line-height: 1.6;
-    font-size: 15px;
-}
-
-#secondFactorSection button {
-    width: 100%;
-    margin: 9px 0;
-    padding: 14px 10px;
-    font-size: 15px;
-    border-radius: 10px;
-}
-
-#secondFactorSection [hidden],
-[hidden] {
+#secondFactorSection[hidden] {
     display: none !important;
-}
-
-@media (max-width: 480px) {
-    .login-box,
-    #secondFactorSection {
-        padding: 22px 17px;
-        border-radius: 16px;
-    }
-
-    h2 {
-        font-size: 22px;
-    }
 }
 </style>
 </head>
