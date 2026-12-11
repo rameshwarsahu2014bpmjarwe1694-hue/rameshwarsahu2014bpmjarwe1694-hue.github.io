@@ -3,6 +3,7 @@
 <head>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.3.1/purify.min.js" defer></script>
     <script src="js/security.js"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <meta http-equiv="X-XSS-Protection" content="1; mode=block">
     <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -173,7 +174,8 @@ body {
 
 <input type="email" id="loginEmail" placeholder="Enter Email">
 <input type="password" id="loginPassword" placeholder="Enter Password">
-
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqOor67_T31dNrX"></div>
+    
 <button onclick="candidateLogin()">Login</button>
 
 <a onclick="resetPassword()">Forgot Password?</a>
