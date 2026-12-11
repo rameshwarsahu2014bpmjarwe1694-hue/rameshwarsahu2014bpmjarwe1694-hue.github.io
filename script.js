@@ -61,12 +61,33 @@ if (!email || !password) {
 alert("Enter email and password");
 return;
 }
+const turnstileToken =
+  document.querySelector('[name="cf-turnstile-response"]')?.value || "";
 
+if (!turnstileToken) {
+  alert("कृपया पहले Security Verification (Turnstile) पूरा करें।");
+  return;
+}
 waitForFirebase(function () {
 
 window.signInWithEmailAndPassword(window.auth, email, password)
 .then(async function (userCredential) {
+const verifyRes = await fetch(
+    "https://payment-backend-2-g6go.onrender.com/api/verify-turnstile",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: turnstileToken })
+    }
+  );
+  const verifyData = await verifyRes.json();
 
+  if (!verifyRes.ok || !verifyData.success) {
+    await window.signOut(window.auth);
+    if (window.turnstile) window.turnstile.reset();
+    alert("Bot verification fail ho gaya. Dobara try karein.");
+    return;
+  }
 const user = userCredential.user;
 
 const { doc, getDoc, setDoc } = await import(
