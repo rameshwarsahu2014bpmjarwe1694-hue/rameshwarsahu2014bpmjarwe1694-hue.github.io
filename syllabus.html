@@ -134,6 +134,15 @@ grid-template-columns:1fr;
     margin-bottom: 15px;
     font-size: 14px;
 }
+    .syllabus-toggle-wrap{margin-bottom:16px;}
+.syllabus-details-btn{padding:10px 16px;background:#007bff;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;}
+.syllabus-details-btn:hover{background:#0056b3;}
+.seo-syllabus-section{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-top:12px;line-height:1.6;}
+.seo-syllabus-section h2{font-size:20px;margin-bottom:8px;color:#111;}
+.syllabus-block{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;margin-top:14px;}
+.syllabus-block h3{font-size:17px;color:#0f172a;margin-bottom:8px;}
+.syllabus-block ul{margin-left:20px;margin-top:6px;}
+.syllabus-block li{margin-bottom:6px;font-size:14px;color:#333;}
 </style>
 </head>
 
@@ -142,7 +151,86 @@ grid-template-columns:1fr;
 <div class="container">
 <button class="back-btn" onclick="window.goBack()">← Back</button>
 <h1>Candidate Syllabus</h1>
+<!-- Public SEO Syllabus Details Toggle (MTS, Postman, PA/SA) -->
+<div class="syllabus-toggle-wrap">
+  <button
+    type="button"
+    id="syllabusDetailsBtn"
+    class="syllabus-details-btn"
+    aria-expanded="false"
+    aria-controls="syllabusDetailsPanel"
+    onclick="toggleSyllabusDetails()"
+  >
+    Syllabus Details
+  </button>
 
+  <section
+    id="syllabusDetailsPanel"
+    class="seo-syllabus-section"
+    aria-label="GDS Departmental Exam Syllabus"
+    hidden
+  >
+    <h2>GDS Departmental Exam Syllabus Overview (2026)</h2>
+    <p>
+      Public syllabus overview for <strong>GDS to MTS</strong>, <strong>GDS &amp; MTS to Postman</strong>, and <strong>GDS to PA/SA</strong> departmental examinations. Login-protected PDFs and private user data remain protected.
+    </p>
+
+    <!-- GDS to MTS Syllabus -->
+    <article class="syllabus-block" id="syllabus-mts">
+      <h3>GDS to MTS Exam Pattern 2026</h3>
+      <p><strong>Overview:</strong> Total Marks: 100 | Questions: 50 | Each Question: 2 Marks | Duration: 60 Minutes | Sections: Part A (60 Marks) + Part B (40 Marks).</p>
+      <ul>
+        <li><strong>Paper I (60 Minutes) — Part A: Departmental Questions (Max Marks: 60)</strong>
+          <ul>
+            <li><strong>Post Office Guide Part I (23 Questions):</strong> Organization of the Department, Type of Post Offices, Business Hours, Payment of postage, stamps, and stationery, Rules for packing, sealing, posting, and affixing postage stamps, Methods of address, Post boxes and Post bags, Duties of Letter Box Peons, Official postal articles, Prohibited postal articles, Products &amp; Services (Mails, Banking &amp; Remittances; Insurance, Stamps, and Business – Reference: India Post website).</li>
+            <li><strong>Postal Manual Volume V (7 Questions):</strong> Definitions (1 to 57-A including डाक महानिदेशक, रेलवे डाक सेवा, अधीक्षक, प्रधान कार्यालय, उप-कार्यालय, शाखा कार्यालय, ट्रांजिट कार्यालय, एमपीजी, सीआरसी, नोडल पीओ छँटाई कार्यालय, केबीयू, प्रतिलेखन केंद्र, अभिलेख कार्यालय, छँटाई सहायक, बैग व पार्सल/बीमित/पंजीकृत नियम, ड्यू डाक व छँटाई सूची, देर से आए पत्र, ट्रायल कार्ड आदि).</li>
+          </ul>
+        </li>
+        <li><strong>Part B: General Awareness &amp; Maths Arithmetic (Max Marks: 40)</strong>
+          <ul>
+            <li><strong>General Awareness / Knowledge (10 Questions):</strong> Indian Geography Civics, General Knowledge, Indian Culture &amp; Freedom Struggle, Ethics and Morale Study.</li>
+            <li><strong>Maths Arithmetic (10 Questions):</strong> BODMAS (Brackets, Orders, Division, Multiplication, Addition, Subtraction), Percentage, Profit and Loss, Simple Interest, Average, Time and Work, Time and Distance, Unitary Method.</li>
+          </ul>
+        </li>
+      </ul>
+    </article>
+
+    <!-- GDS & MTS to Postman Syllabus -->
+    <article class="syllabus-block" id="syllabus-postman">
+      <h3>GDS &amp; MTS to Postman Exam Pattern 2026</h3>
+      <p><strong>Overview:</strong> Total Marks: 150 | Questions: 75 | Each Question: 2 Marks | Duration: 90 Minutes.</p>
+      <ul>
+        <li><strong>Paper-I (60 Minutes)</strong>
+          <ul>
+            <li><strong>Part A – Departmental Questions (Max Marks: 60):</strong> Post Office Guide Part I (23 Questions), Postal Manual Volume V (7 Questions).</li>
+            <li><strong>Part B – General Awareness &amp; Maths Arithmetic (Max Marks: 40):</strong> General Awareness / Knowledge (10 Questions), Maths Arithmetic (10 Questions / 20 Marks).</li>
+          </ul>
+        </li>
+        <li><strong>Paper-II (30 Minutes):</strong> Maximum Marks: 50 (Each Question: 2 Marks) — Post Office Guide Part I (5 Questions), Postal Manual Volume VI Part III (10 Questions), Postal Manual Volume VII (10 Questions).</li>
+        <li><strong>Paper-III: Knowledge of Local Language (60 Minutes):</strong> Translation English to Local Language (15 Questions), Translation Local Language to English (15 Questions), Letter Writing in Local Language (10 Marks), Paragraph / Short Essay (10 Marks).</li>
+        <li><strong>Paper-IV: Data Entry Skill Test (15 Minutes):</strong> Maximum Marks: 25 — Data entry skill test on computer for 15 minutes, Data entry of 1000 key depressions (±5%).</li>
+      </ul>
+    </article>
+
+    <!-- PA/SA Syllabus -->
+    <article class="syllabus-block" id="syllabus-pasa">
+      <h3>PA/SA Limited Departmental Competitive Examination</h3>
+      <ul>
+        <li><strong>Paper-I (120 Minutes)</strong>
+          <ul>
+            <li><strong>A. Postal Knowledge:</strong> Post Office Guide Part I (except Telegraphic Money Order – 10 Questions), Post Office Guide Part II (except British and Irish Postal Order – 10 Questions), Basic terminologies related to IT Modernisation project of Department of Posts (10 Questions), Products and Services: Mails, Banking &amp; Remittances, Insurance, Stamps and Business (10 Questions), Postal Manual Volume VI Part I (5 Questions), Postal Manual Volume VI Part III (Chapter I and II), Updated SB Orders issued by Directorate till 31st December of preceding year, Postal Manual Volume VII (5 Questions), Foreign Post Manual.</li>
+            <li><strong>B. General Awareness / Knowledge:</strong> Indian Geography, Civics, General Knowledge, Indian culture &amp; freedom struggle, Ethics and moral study.</li>
+            <li><strong>C. Basic Arithmetic (20 Questions):</strong> BODMAS, Percentage, Profit and Loss, Simple Interest, Average, Time and Work, Time and Distance, Unitary Method.</li>
+            <li><strong>D. Reasoning &amp; Analytical Ability (20 Questions):</strong> Non Verbal / Pictorial.</li>
+          </ul>
+        </li>
+        <li><strong>Paper-II (45 Minutes):</strong> Translation from English to local language (15 questions of 1 mark each), Translation from local language to English (15 questions of 1 mark each), Letter writing in local language (1 to be attempted out of 3 options – 10 marks), Paragraph / short essay in local language of 80 to 100 words (10 marks). <em>Note: Expected removed in latest pattern (subject to official notification).</em></li>
+        <li><strong>Paper-III (15 Minutes):</strong> Skill test of data entry on computer on same day (25 marks), Data entry of 1200 key depressions (±5%).</li>
+      </ul>
+    </article>
+  </section>
+</div>
+    
 <div class="top-controls">
 
 <select id="categoryFilter">
@@ -370,7 +458,23 @@ return str ? str : "";
 window.goBack = function() {
     window.location.href = "dashboard.html";
 };
+window.toggleSyllabusDetails = function () {
+  const btn = document.getElementById("syllabusDetailsBtn");
+  const panel = document.getElementById("syllabusDetailsPanel");
+  if (!btn || !panel) return;
 
+  const isHidden = panel.hasAttribute("hidden");
+  if (isHidden) {
+    panel.removeAttribute("hidden");
+    btn.setAttribute("aria-expanded", "true");
+    btn.textContent = "Hide Syllabus Details";
+  } else {
+    panel.setAttribute("hidden", "");
+    btn.setAttribute("aria-expanded", "false");
+    btn.textContent = "Syllabus Details";
+  }
+};
+    
 window.openSyllabusPDF = async function(fileName) {
     const user = auth.currentUser;
 
