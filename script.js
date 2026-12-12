@@ -747,3 +747,27 @@ window.verifyEmailOtp = async function () {
         status.textContent = "Verification failed: " + error.message;
     }
 };
+
+function bindAdminButtons() {
+    const loginBtn = document.getElementById("adminLoginBtn");
+    if (loginBtn) {
+        loginBtn.onclick = function (e) {
+            e.preventDefault();
+            window.adminLogin();
+        };
+    }
+
+    const bioBtn = document.getElementById("btnAdminFingerprint");
+    if (bioBtn) {
+        bioBtn.onclick = function (e) {
+            e.preventDefault();
+            window.adminFingerprintLogin();
+        };
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindAdminButtons);
+} else {
+    bindAdminButtons();
+}
