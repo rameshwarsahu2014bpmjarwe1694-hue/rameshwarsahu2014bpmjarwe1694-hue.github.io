@@ -212,6 +212,29 @@ window.addEventListener("rshAdminBiometricError", function (event) {
     alert("Admin Fingerprint Failed: " + msg);
 });
 
+async function adminFetch(url, options = {}) {
+    const bioToken = sessionStorage.getItem("admin_biometric_session") || "";
+    const headers = Object.assign({}, options.headers || {});
+
+    if (bioToken) {
+        headers["x-biometric-session"] = bioToken;
+    }
+
+    const res = await fetch(url, Object.assign({}, options, { headers }));
+    const data = await res.clone().json().catch(() => ({}));
+
+    if (
+        res.status === 403 &&
+        (data.error === "ADMIN_BIOMETRIC_REQUIRED" ||
+            data.error === "INVALID_ADMIN_BIOMETRIC_SESSION" ||
+            data.error === "ADMIN_BIOMETRIC_SESSION_EXPIRED")
+    ) {
+        sessionStorage.removeItem("admin_biometric_session");
+        alert("Admin Fingerprint verification zaroori hai ya expire ho gaya hai. Dobara verify karein.");
+    }
+
+    return res;
+}
 
 /* =========================
 CANDIDATE LOGIN
