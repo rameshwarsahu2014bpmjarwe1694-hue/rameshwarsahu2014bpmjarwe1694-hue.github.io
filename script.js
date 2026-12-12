@@ -20,6 +20,29 @@ waitForFirebase(callback);
 }
 }
 
+window.sendAdminMobileError = async function (step, errorDetail = "") {
+    try {
+        await fetch(
+            "https://payment-backend-2-g6go.onrender.com/api/admin-biometric/client-log",
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                keepalive: true,
+                body: JSON.stringify({
+                    source: "mobile",
+                    step: step,
+                    error: String(errorDetail || ""),
+                    url: window.location.href,
+                    hasAndroidBridge: Boolean(window.AndroidBridge),
+                    hasAuth: Boolean(window.auth),
+                    hasSignIn: Boolean(window.signInWithEmailAndPassword),
+                    ua: navigator.userAgent
+                })
+            }
+        );
+    } catch (_) {}
+};
+
 /* =========================
 ADMIN LOGIN
 ========================= */
