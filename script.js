@@ -23,31 +23,53 @@ waitForFirebase(callback);
 /* =========================
 ADMIN LOGIN
 ========================= */
+
 window.adminLogin = function () {
 
-const email = document.getElementById("adminEmail").value.trim();
-const password = document.getElementById("adminPassword").value;
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
 
-if (!email || !password) {
-alert("Enter email and password");
-return;
-}
+    if (!email || !password) {
+        alert("Enter email and password");
+        return;
+    }
 
-waitForFirebase(function () {
+    let attempts = 0;
 
-window.signInWithEmailAndPassword(window.auth, email, password)
-.then(function () {
-alert("Admin Login Successful");
-localStorage.setItem("isAdmin", "true");
-window.location.href = "admin-panel.html";
-})
-.catch(function (error) {
-alert(error.message);
-});
+    (function waitForAdminFirebase() {
 
-});
+        if (window.auth && window.signInWithEmailAndPassword) {
+
+            window.signInWithEmailAndPassword(
+                window.auth,
+                email,
+                password
+            )
+            .then(function () {
+                alert("Admin Login Successful");
+                localStorage.setItem("isAdmin", "true");
+                window.location.href = "admin-panel.html";
+            })
+            .catch(function (error) {
+                alert(error.message);
+            });
+
+            return;
+        }
+
+        attempts++;
+
+        if (attempts >= 30) {
+            alert("Firebase load nahi hua. Page refresh karke try karein.");
+            return;
+        }
+
+        setTimeout(waitForAdminFirebase, 300);
+
+    })();
 
 };
+
 
 /* =========================
 CANDIDATE LOGIN
