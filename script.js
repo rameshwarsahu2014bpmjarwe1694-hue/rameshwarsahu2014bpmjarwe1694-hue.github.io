@@ -93,6 +93,7 @@ window.adminLogin = async function () {
                 window.location.href = "https://admin.gdsnotes.in/admin-panel.html";
 
             } catch (error) {
+                window.sendAdminMobileError("ADMIN_EMAIL_LOGIN_FAILED", (error.code || "") + " " + (error.message || ""));
                 await reportAdminError(
                     "FIREBASE_LOGIN_FAILED",
                     error.code,
@@ -107,6 +108,8 @@ window.adminLogin = async function () {
         attempts++;
 
         if (attempts >= 30) {
+            window.sendAdminMobileError("ADMIN_FIREBASE_NOT_READY", "auth or signInWithEmailAndPassword missing");
+            
             await reportAdminError(
                 "FIREBASE_NOT_READY",
                 "FIREBASE_GLOBALS_MISSING",
@@ -187,6 +190,7 @@ window.adminFingerprintLogin = async function () {
                 window.AndroidBridge.registerAdminBiometric(user.uid, idToken);
             }
         } catch (error) {
+            window.sendAdminMobileError("ADMIN_BIO_FLOW_FAILED", error.message || error);
             setStatus("Error: " + (error.message || error));
             alert("Admin Fingerprint Error: " + (error.message || error));
         }
@@ -230,6 +234,8 @@ window.addEventListener("rshAdminBiometricAuthenticated", function (event) {
 
 window.addEventListener("rshAdminBiometricError", function (event) {
     const msg = String(event.detail || "Admin fingerprint verification failed");
+    window.sendAdminMobileError("ADMIN_BIO_NATIVE_ERROR", msg);
+    
     const statusEl = document.getElementById("adminBioStatus");
     if (statusEl) statusEl.textContent = "Error: " + msg;
     alert("Admin Fingerprint Failed: " + msg);
