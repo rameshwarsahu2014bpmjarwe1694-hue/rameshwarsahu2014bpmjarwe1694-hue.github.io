@@ -107,7 +107,12 @@
         .btn-login{background:#fff;color:#8d151a;}
         .btn-register{background:#ffd600;color:#000;}
         .btn-admin{background:#111;color:#fff;}
-
+                 #apkAdminBtn {
+            display: none;
+            background: #111;
+            color: #fff;
+                 }
+        
         .contact{
             background:#fff;
             padding:12px;
@@ -269,7 +274,7 @@ if (isPWA) {
             <div class="btn-group" id="loginRegisterGroup">
                 <a href="login.html" class="btn btn-login" id="loginLink"></a>
                 <a href="register.html" class="btn btn-register" id="registerLink"></a>
-            </div>
+                <a href="https://admin.gdsnotes.in/admin" class="btn" id="apkAdminBtn">Admin Login</a>
 
         </div>
     </div>
@@ -395,16 +400,21 @@ if (installButton) {
 // ---------- Environment Detection ----------
 let checkAttempts = 0;
 const maxAttempts = 30;
-
 function detectEnvironment() {
     const loginGroup = document.getElementById("loginRegisterGroup");
     const installBtn = document.getElementById("installBtn");
+    const apkAdminBtn = document.getElementById("apkAdminBtn");
 
     if (!loginGroup || !installBtn) return false;
 
     const isAndroidBridge =
         typeof window.AndroidBridge === "object" &&
         window.AndroidBridge !== null;
+
+    const canAdminBiometric = Boolean(
+        isAndroidBridge &&
+        typeof window.AndroidBridge.authenticateAdminBiometric === "function"
+    );
 
     const ua = String(navigator.userAgent || "");
 
@@ -416,12 +426,18 @@ function detectEnvironment() {
     if (isAndroidBridge) {
         loginGroup.style.display = "flex";
         installBtn.style.display = "none";
+        if (apkAdminBtn) {
+            apkAdminBtn.style.display = canAdminBiometric ? "inline-block" : "none";
+        }
         return true;
     }
 
     if (isWebViewUA && checkAttempts > 5) {
         loginGroup.style.display = "flex";
         installBtn.style.display = "none";
+        if (apkAdminBtn) {
+            apkAdminBtn.style.display = "none";
+        }
         return true;
     }
 
@@ -429,6 +445,9 @@ function detectEnvironment() {
 
     if (checkAttempts >= maxAttempts) {
         loginGroup.style.display = "none";
+        if (apkAdminBtn) {
+            apkAdminBtn.style.display = "none";
+        }
         installBtn.style.display = "inline-block";
         return true;
     }
