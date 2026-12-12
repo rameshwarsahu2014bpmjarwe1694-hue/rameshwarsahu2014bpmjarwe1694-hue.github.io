@@ -99,6 +99,119 @@ window.adminLogin = async function () {
 
     waitForAdminFirebase();
 };
+/* =========================
+ADMIN NATIVE FINGERPRINT LOGIN
+========================= */
+
+window.adminFingerprintLogin = async function () {
+    const statusEl = document.getElementById("adminBioStatus");
+    const setStatus = (msg) => {
+        if (statusEl) statusEl.textContent = msg;
+    };
+
+    if (
+        !window.AndroidBridge ||
+        typeof window.AndroidBridge.authenticateAdminBiometric !== "function" ||
+        typeof window.AndroidBridge.registerAdminBiometric !== "function"
+    ) {
+        alert("Admin Fingerprint केवल Android APK में उपलब्ध है।");
+        return;
+    }
+
+    waitForFirebase(async function () {
+        try {
+            let user = window.auth.currentUser;
+
+            if (!user) {
+                const email = document.getElementById("adminEmail")?.value.trim();
+                const password = document.getElementById("adminPassword")?.value;
+
+                if (!email || !password) {
+                    alert("पहले Admin Email और Password दर्ज करें।");
+                    return;
+                }
+
+                setStatus("Admin credentials verify हो रहे हैं...");
+                const cred = await window.signInWithEmailAndPassword(window.auth, email, password);
+                user = cred.user;
+            }
+
+            setStatus("Fingerprint status check हो रहा है...");
+            const idToken = await user.getIdToken(true);
+            window.pendingAdminBioUid = user.uid;
+            window.pendingAdminBioIdToken = idToken;
+
+            const statusRes = await fetch(
+                "https://payment-backend-2-g6go.onrender.com/api/admin-biometric/status",
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + idToken
+                    }
+                }
+            );
+
+            const statusData = await statusRes.json().catch(() => ({}));
+            if (!statusRes.ok || !statusData.success) {
+                throw new Error(statusData.error || "ADMIN_BIOMETRIC_STATUS_FAILED");
+            }
+
+            if (statusData.registered) {
+                setStatus("Fingerprint prompt खुल रहा है...");
+                window.AndroidBridge.authenticateAdminBiometric(user.uid, idToken);
+            } else {
+                setStatus("नया Admin Fingerprint register हो रहा है...");
+                window.AndroidBridge.registerAdminBiometric(user.uid, idToken);
+            }
+        } catch (error) {
+            setStatus("Error: " + (error.message || error));
+            alert("Admin Fingerprint Error: " + (error.message || error));
+        }
+    });
+};
+
+window.addEventListener("rshAdminBiometricRegistered", async function () {
+    const statusEl = document.getElementById("adminBioStatus");
+    if (statusEl) statusEl.textContent = "Fingerprint register हो गया। अब login verify करें...";
+
+    try {
+        const user = window.auth?.currentUser;
+        const uid = user?.uid || window.pendingAdminBioUid;
+        const idToken = user ? await user.getIdToken(true) : window.pendingAdminBioIdToken;
+
+        if (uid && idToken && window.AndroidBridge?.authenticateAdminBiometric) {
+            window.AndroidBridge.authenticateAdminBiometric(uid, idToken);
+        }
+    } catch (e) {
+        console.error("Post-register admin bio error:", e);
+    }
+});
+
+window.addEventListener("rshAdminBiometricAuthenticated", function (event) {
+    const detail = event.detail || {};
+    const sessionToken =
+        detail.biometricSessionToken ||
+        (typeof window.AndroidBridge?.getAdminBiometricSessionToken === "function"
+            ? window.AndroidBridge.getAdminBiometricSessionToken()
+            : "");
+
+    if (!sessionToken) {
+        alert("Admin biometric session token नहीं मिला।");
+        return;
+    }
+
+    sessionStorage.setItem("admin_biometric_session", sessionToken);
+    localStorage.setItem("isAdmin", "true");
+    window.location.href = "https://admin.gdsnotes.in/admin-panel.html";
+});
+
+window.addEventListener("rshAdminBiometricError", function (event) {
+    const msg = String(event.detail || "Admin fingerprint verification failed");
+    const statusEl = document.getElementById("adminBioStatus");
+    if (statusEl) statusEl.textContent = "Error: " + msg;
+    alert("Admin Fingerprint Failed: " + msg);
+});
+
 
 /* =========================
 CANDIDATE LOGIN
