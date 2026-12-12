@@ -27,107 +27,78 @@ ADMIN LOGIN
 /* =========================
 ADMIN LOGIN - DEBUG VERSION
 ========================= */
+window.adminLogin = async function () {
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
 
-window.adminLogin = function () {
-
-    console.clear();
-    console.log("========== ADMIN LOGIN DEBUG ==========");
-    console.log("[ADMIN] Login button clicked");
-
-    const emailField = document.getElementById("adminEmail");
-    const passwordField = document.getElementById("adminPassword");
-
-    console.log("[ADMIN] Email field:", !!emailField);
-    console.log("[ADMIN] Password field:", !!passwordField);
-
-    if (!emailField || !passwordField) {
-        console.error("[ADMIN ERROR] Email or Password field not found");
-        alert("Admin login fields not found. Check Console.");
-        return;
+    async function reportAdminError(stage, code, message) {
+        try {
+            await fetch(
+                "https://payment-backend-2-g6go.onrender.com/api/admin-login-debug",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ stage, code, message })
+                }
+            );
+        } catch (e) {
+            console.error("Admin debug report failed:", e);
+        }
     }
 
-    const email = emailField.value.trim();
-    const password = passwordField.value;
-
-    console.log("[ADMIN] Email entered:", email ? "YES" : "NO");
-    console.log("[ADMIN] Password entered:", password ? "YES" : "NO");
+    console.log("[ADMIN] Login button clicked");
 
     if (!email || !password) {
-        console.warn("[ADMIN] Email or password is empty");
         alert("Enter email and password");
         return;
     }
 
     let attempts = 0;
 
-    (function waitForAdminFirebase() {
-
-        console.log("[ADMIN] Checking Firebase:", {
-            auth: !!window.auth,
-            signInFunction: typeof window.signInWithEmailAndPassword
-        });
-
+    const waitForAdminFirebase = async () => {
         if (window.auth && window.signInWithEmailAndPassword) {
+            try {
+                console.log("[ADMIN] Firebase ready");
 
-            console.log("[ADMIN] Firebase ready. Sending login request...");
-
-            window.signInWithEmailAndPassword(
-                window.auth,
-                email,
-                password
-            )
-            .then(function (userCredential) {
-
-                console.log("[ADMIN] Firebase login successful");
-                console.log("[ADMIN] User UID:", userCredential.user.uid);
-
-                localStorage.setItem("isAdmin", "true");
-
-                console.log("[ADMIN] Redirecting to admin-panel.html");
-
-                window.location.href = "admin-panel.html";
-
-            })
-            .catch(function (error) {
-
-                console.error("[ADMIN FIREBASE LOGIN ERROR]", error);
-                console.error("[ADMIN ERROR CODE]", error.code);
-                console.error("[ADMIN ERROR MESSAGE]", error.message);
-
-                alert(
-                    "Admin Login Failed\n" +
-                    "Code: " + (error.code || "UNKNOWN") +
-                    "\nError: " + (error.message || error)
+                await window.signInWithEmailAndPassword(
+                    window.auth, email, password
                 );
 
-            });
+                console.log("[ADMIN] Firebase login successful");
+
+                localStorage.setItem("isAdmin", "true");
+                window.location.href = "/admin/panel";
+
+            } catch (error) {
+                await reportAdminError(
+                    "FIREBASE_LOGIN_FAILED",
+                    error.code,
+                    error.message
+                );
+                alert(error.code + ": " + error.message);
+            }
 
             return;
         }
 
         attempts++;
 
-        console.warn("[ADMIN] Firebase not ready. Attempt:", attempts);
-
         if (attempts >= 30) {
-
-            console.error("[ADMIN ERROR] Firebase failed to load after 30 attempts");
-
-            alert(
-                "Firebase load nahi hua.\n" +
-                "Console mein [ADMIN ERROR] check karein."
+            await reportAdminError(
+                "FIREBASE_NOT_READY",
+                "FIREBASE_GLOBALS_MISSING",
+                "auth or signInWithEmailAndPassword unavailable"
             );
 
+            alert("Firebase load nahi hua. Render logs check karein.");
             return;
         }
 
         setTimeout(waitForAdminFirebase, 300);
+    };
 
-    })();
-
+    waitForAdminFirebase();
 };
-
-
 
 /* =========================
 CANDIDATE LOGIN
