@@ -67,7 +67,7 @@ window.adminLogin = async function () {
                 console.log("[ADMIN] Firebase login successful");
 
                 localStorage.setItem("isAdmin", "true");
-                window.location.href = "/admin/panel";
+                window.location.href = "https://admin.gdsnotes.in/admin-panel.html";
 
             } catch (error) {
                 await reportAdminError(
