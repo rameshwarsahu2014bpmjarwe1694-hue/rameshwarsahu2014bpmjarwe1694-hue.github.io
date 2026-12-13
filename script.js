@@ -356,9 +356,17 @@ document.getElementById("secondFactorSection").hidden = false;
 document.getElementById("secondFactorStatus").textContent =
     "अब Fingerprint, OTP या Passkey से सत्यापन करें।";
 
-})
 .catch(function (error) {
-alert(error.message);
+  if (
+    error.code === "auth/invalid-credential" ||
+    error.code === "auth/wrong-password" ||
+    error.code === "auth/user-not-found"
+  ) {
+    alert("आपका Email या Password गलत है। कृपया सही जानकारी दर्ज करके पुनः प्रयास करें।");
+  } else {
+    alert("Login नहीं हो पाया। कृपया पुनः प्रयास करें।");
+    console.error("Candidate Login Error:", error);
+  }
 });
 
 });
