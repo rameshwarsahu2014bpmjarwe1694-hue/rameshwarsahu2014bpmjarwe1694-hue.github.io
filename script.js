@@ -354,7 +354,7 @@ document.getElementById("secondFactorSection").hidden = false;
 
 document.getElementById("secondFactorStatus").textContent =
     "अब Fingerprint, OTP या Passkey से सत्यापन करें।";
-
+})
 .catch(function (error) {
   if (
     error.code === "auth/invalid-credential" ||
