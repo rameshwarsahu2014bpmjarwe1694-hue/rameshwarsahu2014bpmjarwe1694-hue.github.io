@@ -286,14 +286,15 @@ if (!turnstileToken) {
   return;
 }
 
-const verifyRes = await fetch(
-    "https://payment-backend-2-g6go.onrender.com/api/verify-turnstile",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: turnstileToken })
-    }
-  );
+try {
+  const verifyRes = await fetch(
+      "https://payment-backend-2-g6go.onrender.com/api/verify-turnstile",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: turnstileToken })
+      }
+    );
   const verifyData = await verifyRes.json();
 
   if (!verifyRes.ok || !verifyData.success) {
@@ -305,6 +306,10 @@ const verifyRes = await fetch(
     alert("Bot verification fail ho gaya. Dobara try karein.");
     return;
   }
+} catch (err) {
+  alert("Verification request error: " + (err.message || err));
+  return;
+}
 
     waitForFirebase(function () {
 
