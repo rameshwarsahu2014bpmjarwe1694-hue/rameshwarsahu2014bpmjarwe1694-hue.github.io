@@ -89,8 +89,7 @@ window.adminLogin = async function () {
 
                 console.log("[ADMIN] Firebase login successful");
 
-                localStorage.setItem("isAdmin", "true");
-                window.location.href = "https://admin.gdsnotes.in/admin-panel.html";
+                window.adminFingerprintLogin();
 
             } catch (error) {
                 window.sendAdminMobileError("ADMIN_EMAIL_LOGIN_FAILED", (error.code || "") + " " + (error.message || ""));
