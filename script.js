@@ -268,8 +268,7 @@ async function adminFetch(url, options = {}) {
 /* =========================
 CANDIDATE LOGIN
 ========================= */
-window.candidateLogin = function () {
-
+window.candidateLogin = async function () {
 const email = document.getElementById("loginEmail").value.trim();
 const password = document.getElementById("loginPassword").value;
 
