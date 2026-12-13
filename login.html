@@ -254,7 +254,7 @@ window.resetPassword = function () {
 <script>
     async function loadTurnstileWidget() {
         try {
-            const res = await fetch("https://payment-backend-2-g6go/turnstile-config")
+            const res = await fetch("https://payment-backend-2-g6go.onrender.com/turnstile-config")
                                     
             const data = await res.json();
             
