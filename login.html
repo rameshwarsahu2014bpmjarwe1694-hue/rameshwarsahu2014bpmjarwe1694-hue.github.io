@@ -265,22 +265,58 @@ window.resetPassword = function () {
 
 </script>
 <script>
-    async function loadTurnstileWidget() {
-        try {
-            const res = await fetch("https://payment-backend-2-g6go.onrender.com/turnstile-config")
-                                    
-            const data = await res.json();
-            
-            if (data.siteKey && window.turnstile) {
-                window.turnstile.render("#turnstile-container", {
-                    sitekey: data.siteKey
-                });
-            }
-        } catch (err) {
-            console.error("Turnstile load error:", err);
-        }
+window.loadTurnstileWidget = async function () {
+
+    const container = document.getElementById("turnstile-container");
+
+    if (!container) return;
+
+    if (!window.turnstile || !window.turnstileApiReady) {
+        console.warn("Cloudflare Turnstile API not ready.");
+        return;
     }
-    window.addEventListener("load", loadTurnstileWidget);
+
+    try {
+        const res = await fetch(
+            "https://payment-backend-2-g6go.onrender.com/turnstile-config",
+            { cache: "no-store" }
+        );
+
+        if (!res.ok) {
+            throw new Error("Turnstile config HTTP " + res.status);
+        }
+
+        const data = await res.json();
+
+        if (!data.siteKey) {
+            throw new Error("Turnstile Site Key missing from backend.");
+        }
+
+        if (container.dataset.widgetLoaded === "true") return;
+
+        window.turnstile.render(container, {
+            sitekey: data.siteKey,
+
+            callback: function (token) {
+                console.log("Turnstile verification completed.");
+            },
+
+            "expired-callback": function () {
+                console.warn("Turnstile token expired.");
+            },
+
+            "error-callback": function (error) {
+                console.error("Turnstile error:", error);
+                container.dataset.widgetLoaded = "false";
+            }
+        });
+
+        container.dataset.widgetLoaded = "true";
+
+    } catch (err) {
+        console.error("Turnstile load error:", err);
+    }
+};
 </script>
 </body>
 </html>
