@@ -284,10 +284,7 @@ if (!turnstileToken) {
   alert("कृपया पहले Security Verification (Turnstile) पूरा करें।");
   return;
 }
-waitForFirebase(function () {
 
-window.signInWithEmailAndPassword(window.auth, email, password)
-.then(async function (userCredential) {
 const verifyRes = await fetch(
     "https://payment-backend-2-g6go.onrender.com/api/verify-turnstile",
     {
@@ -304,6 +301,10 @@ const verifyRes = await fetch(
     alert("Bot verification fail ho gaya. Dobara try karein.");
     return;
   }
+    waitForFirebase(function () {
+
+window.signInWithEmailAndPassword(window.auth, email, password)
+.then(async function (userCredential) {
 const user = userCredential.user;
 
 const { doc, getDoc, setDoc } = await import(
