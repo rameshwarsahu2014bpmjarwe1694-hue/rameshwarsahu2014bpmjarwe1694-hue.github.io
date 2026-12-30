@@ -1,7 +1,8 @@
 {
-  "versionCode": 25,
-  "versionName": "1.8.10.6",
+  "versionCode": 26,
+  "versionName": "1.8.10.7",
   "apkUrl": "https://rsh.gdsnotes.in/app-release.apk",
   "message": "New update available. Download latest version.",
-  "sha256": "1590cc07c6602544a1605259a8fe2a0aa15e691fe84c1f7dbb3e67888c49150e"
+  "sha256": "46af8cb8fafa09d5dc3b15cd661b664006b97df8b25f3c2fb36a099b5269063b"
 }
+
